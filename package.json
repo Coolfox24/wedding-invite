@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:api": "node --env-file=.env.development.local --experimental-strip-types --watch server/index.ts",
+    "dev:admin": "node --env-file=.env.development.local --experimental-strip-types server/cli.ts",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",

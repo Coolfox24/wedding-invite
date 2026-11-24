@@ -12,13 +12,17 @@ pin/test your production Node image when upgrading.
 
 ## Local setup
 
+For WSL and a connected frontend with live updates, use the
+[WSL development guide](../deploy/WSL-DEVELOPMENT.md). It includes a separate local
+database, a test invitation and development scripts that load a private env file.
+
 Run from the repository root. Install the existing development packages with
 `npm ci` if they are missing.
 
 ```powershell
 $env:DATABASE_PATH = './data/rsvp.sqlite'
 $env:ALLOWED_ORIGINS = 'http://localhost:5173'
-$env:PUBLIC_BASE_URL = 'http://localhost:5173/wedding-invite/'
+$env:PUBLIC_BASE_URL = 'http://localhost:5173/'
 npm run api:admin -- import server/guests.example.csv --links private/invitation-links.csv
 npm run api:dev
 ```
