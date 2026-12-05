@@ -12,7 +12,7 @@ import OurStory from './components/OurStory';
 import type { InvitationSession } from './lib/invitation-session';
 import type { Invitation } from './lib/rsvp-api';
 
-const weddingDate = new Date(2027, 1, 2, 0, 0, 0);
+const weddingDate = new Date('2027-02-02T16:00:00+11:00'); // 4 pm AEDT, regardless of the viewer's timezone.
 const weddingPalette = [
   { name: 'Ivory', colour: '#f5f1e6' },
   { name: 'Warm beige', colour: '#d9cdb8' },
