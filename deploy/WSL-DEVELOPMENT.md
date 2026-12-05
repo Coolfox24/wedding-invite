@@ -77,6 +77,29 @@ cat private/local-test-link-replacement.csv
 
 The replacement output filename must be new.
 
+To test stream-only invitations, import a separate CSV with the extra flag:
+
+```sh
+cat > private/online-test.csv <<'CSV'
+invitation_key,invitation_label,guest_name,is_plus_one,expires_at,invited_in_person
+online-test,Online Test Guest,Online Test Guest,false,,false
+CSV
+npm run dev:admin -- import private/online-test.csv --links private/online-test-links.csv
+cat private/online-test-links.csv
+```
+
+The resulting invitation shows the livestream and other sections without an RSVP
+form or RSVP navigation. To switch it to in-person using the same link:
+
+```sh
+npm run dev:admin -- set-in-person online-test true
+```
+
+Reopen/reload the invitation after changing its flag. Use `false` to switch it
+back. Optional `YOUTUBE_LIVESTREAM_VIDEO_ID` and `LIVESTREAM_STARTS_AT` settings
+in `.env.development.local` change the stream and displayed start time; restart
+the API after editing these values. Their defaults match the scheduled broadcast.
+
 ## Run the site
 
 In the first Ubuntu terminal, from `~/src/wedding-invite`:

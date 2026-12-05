@@ -10,6 +10,8 @@ services:
     environment:
       ALLOWED_ORIGINS: ${WEDDING_ORIGIN:?Set WEDDING_ORIGIN to your public HTTPS origin}
       PUBLIC_BASE_URL: ${WEDDING_ORIGIN}/
+      YOUTUBE_LIVESTREAM_VIDEO_ID: ${YOUTUBE_LIVESTREAM_VIDEO_ID:-dCiPqnHOGIs}
+      LIVESTREAM_STARTS_AT: ${LIVESTREAM_STARTS_AT:-2027-02-02T15:30:00+11:00}
       # Enable only if all API access is through your trusted Cloudflare Tunnel.
       TRUST_CLOUDFLARE_PROXY: 'false'
     volumes:

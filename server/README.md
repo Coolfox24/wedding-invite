@@ -68,6 +68,7 @@ GET `/api/invitation` returns:
 ```json
 {
   "label": "Alex and Jamie",
+  "invitedInPerson": true,
   "expiresAt": null,
   "guests": [
     { "id": "guest-uuid-1", "name": "Alex Example", "isPlusOne": false },
@@ -76,7 +77,13 @@ GET `/api/invitation` returns:
   "rsvp": null,
   "revision": 0,
   "rsvpClosesAt": null,
-  "canRespond": true
+  "canRespond": true,
+  "contacts": [],
+  "livestream": {
+    "videoId": "dCiPqnHOGIs",
+    "startsAt": "2027-02-02T04:30:00.000Z",
+    "timeZone": "Australia/Sydney"
+  }
 }
 ```
 
@@ -84,6 +91,17 @@ Use the actual guest IDs returned by GET, not the sample UUIDs. Send every invit
 guest exactly once; named guests cannot be renamed. A plus-one is a preallocated
 guest slot: set `is_plus_one=true` in the owner's CSV. Attending plus-ones must
 supply their name. Declining plus-ones must omit `name` (or send null/empty text).
+
+`invitedInPerson=false` always means `canRespond=false`. PUT `/api/rsvp` rejects
+stream-only invitations with HTTP 403 / `rsvp_not_available`, including retries
+of old replies. The flag is checked again inside the save transaction.
+`canRespond` also respects the RSVP deadline. Existing invitation links and
+responses survive the automatic schema upgrade from version 1 to 2.
+
+Add `invited_in_person` as the sixth CSV column for explicit invitation types;
+legacy five-column imports default to `true`. Use the private CLI command
+`set-in-person <invitation-key> <true|false>` to change an existing invitation.
+See [deployment and livestream settings](../deploy/RSVP-SETUP.md#in-person-and-livestream-invitations).
 
 ```json
 {
@@ -139,15 +157,17 @@ origin's private-response policy.
 CSV header, in this exact order:
 
 ```csv
-invitation_key,invitation_label,guest_name,is_plus_one,expires_at
-alex,Alex and guest,Alex Example,false,
-alex,Alex and guest,Guest of Alex,true,
+invitation_key,invitation_label,guest_name,is_plus_one,expires_at,invited_in_person
+alex,Alex and guest,Alex Example,false,,true
+alex,Alex and guest,Guest of Alex,true,,true
+online,Online Test Guest,Online Test Guest,false,,false
 ```
 
 One row per guest; repeating the invitation key groups a household. Keys use
 1–80 letters/numbers/underscores/hyphens. `is_plus_one` is true, false, or empty.
-Optional expiry is an ISO 8601 timestamp with an explicit timezone. Labels and
-expiry must agree for all rows in a household; each invitation permits 1–20 guests.
+Optional expiry is an ISO 8601 timestamp with an explicit timezone. The label,
+expiry and in-person flag must agree for all rows in a household; each invitation permits 1–20 guests.
+The legacy format without the last column is accepted and defaults to in-person.
 Quoted commas, quotes, newlines, Unicode, and a UTF-8 BOM are supported.
 
 ```sh
@@ -155,12 +175,13 @@ npm run api:admin -- import private/guests.csv --links private/new-links.csv
 npm run api:admin -- create-test --links private/test-guest-link.csv
 npm run api:admin -- rotate alex --links private/replacement-link.csv
 npm run api:admin -- revoke alex
+npm run api:admin -- set-in-person online false
 npm run api:admin -- export private/responses.csv
 npm run api:admin -- backup private/rsvp-backup.sqlite
 ```
 
 Import creates new invitations and skips identical existing invitations, without
-resetting tokens or responses. Existing keys with changed guest/label/expiry data
+resetting tokens or responses. Existing keys with changed guest/label/expiry/flag data
 are rejected; editing household membership is intentionally not part of this
 initial version. The entire import rolls back if a row conflicts or saving the
 new link file fails. Import output contains links only for newly created

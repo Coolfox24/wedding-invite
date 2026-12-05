@@ -24,6 +24,7 @@ export interface InviteInput {
   label: string;
   guests: { name: string; isPlusOne: boolean }[];
   expiresAt: string | null;
+  invitedInPerson?: boolean;
 }
 
 function invalid(message: string): never {
@@ -69,15 +70,17 @@ export function isoDate(value: string): string {
   return date.toISOString();
 }
 
-export function validateInvite(input: InviteInput): InviteInput {
+export function validateInvite(input: InviteInput): InviteInput & { invitedInPerson: boolean } {
   if (!/^[a-zA-Z0-9_-]{1,80}$/.test(input.key)) throw new Error('Invitation keys must use 1–80 letters, numbers, underscores or hyphens.');
   const label = textField(input.label, 'Invitation label', 160, true);
   if (input.guests.length < 1 || input.guests.length > 20) throw new Error('Each invitation needs 1–20 guests.');
+  if (input.invitedInPerson !== undefined && typeof input.invitedInPerson !== 'boolean') throw new Error('invitedInPerson must be true or false.');
   return {
     key: input.key,
     label,
     guests: input.guests.map((guest) => ({ name: textField(guest.name, 'Guest name', 120, true), isPlusOne: guest.isPlusOne })),
     expiresAt: input.expiresAt ? isoDate(input.expiresAt) : null,
+    invitedInPerson: input.invitedInPerson ?? true,
   };
 }
 

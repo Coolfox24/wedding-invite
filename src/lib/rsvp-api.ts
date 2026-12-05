@@ -26,6 +26,7 @@ export interface HostContact {
 
 export interface Invitation {
   label: string;
+  invitedInPerson: boolean;
   expiresAt: string | null;
   guests: InvitedGuest[];
   rsvp: (RsvpPayload & { updatedAt: string }) | null;
@@ -33,6 +34,13 @@ export interface Invitation {
   rsvpClosesAt: string | null;
   canRespond: boolean;
   contacts: HostContact[];
+  livestream: Livestream;
+}
+
+export interface Livestream {
+  videoId: string;
+  startsAt: string;
+  timeZone: 'Australia/Sydney';
 }
 
 export class RsvpError extends Error {
@@ -59,10 +67,13 @@ function record(value: unknown): value is Record<string, unknown> {
 
 function parseInvitation(value: unknown): Invitation {
   const fail = () => { throw new RsvpError(502, 'The RSVP service returned an unexpected response. Please try again later.'); };
-  if (!record(value) || typeof value.label !== 'string' || typeof value.canRespond !== 'boolean' ||
+  if (!record(value) || typeof value.label !== 'string' || typeof value.canRespond !== 'boolean' || typeof value.invitedInPerson !== 'boolean' ||
+      (!value.invitedInPerson && value.canRespond) ||
       !Number.isSafeInteger(value.revision) || (value.revision as number) < 0 ||
       !Array.isArray(value.guests) || value.guests.length < 1 || value.guests.length > 20) return fail();
   const ids = new Set<string>();
+  if (!record(value.livestream) || typeof value.livestream.videoId !== 'string' || !/^[A-Za-z0-9_-]{11}$/.test(value.livestream.videoId) ||
+      typeof value.livestream.startsAt !== 'string' || !Number.isFinite(Date.parse(value.livestream.startsAt)) || value.livestream.timeZone !== 'Australia/Sydney') return fail();
   if (!Array.isArray(value.contacts) || value.contacts.length > 10) return fail();
   for (const contact of value.contacts) {
     if (!record(contact) || typeof contact.name !== 'string' || typeof contact.phoneDisplay !== 'string' ||
@@ -115,7 +126,9 @@ async function request(token: string, method: 'GET' | 'PUT', body: RsvpPayload |
       else if (response.status === 409) message = 'This RSVP was updated elsewhere. Your edits are still here. Load the latest reply before saving again.';
       else if (response.status === 403) message = code === 'rsvp_closed'
         ? 'The RSVP deadline has passed. Please contact Matt or Sarah about changes.'
-        : 'The RSVP service is not accepting replies from this page. Please contact Matt or Sarah.';
+        : code === 'rsvp_not_available'
+          ? 'This invitation is for the livestream. An in-person RSVP is not needed.'
+          : 'The RSVP service is not accepting replies from this page. Please contact Matt or Sarah.';
       else if (response.status === 400) message = 'Please check that every guest has an attendance choice and that attending plus-ones have a name.';
       else if (response.status === 413) message = 'Your reply is too long. Please shorten the notes or dietary details and try again.';
       const retryAfter = response.status === 429 ? Math.min(300, Math.max(1, Number(response.headers.get('Retry-After')) || 60)) : 0;

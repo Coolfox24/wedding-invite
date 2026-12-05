@@ -9,6 +9,7 @@ const usage = `Private wedding administration (never exposed over HTTP):
   create-test --links <new-links.csv>
   rotate <invitation-key> --links <new-links.csv>
   revoke <invitation-key>
+  set-in-person <invitation-key> <true|false>
   export <new-responses.csv>
   backup <new-backup.sqlite>
 
@@ -54,9 +55,11 @@ export function runAdmin(args: string[]) {
   const isTest = command === 'create-test';
   const output = isTest ? args[2] : args[3];
   const createsLinks = command === 'import' || command === 'rotate' || isTest;
-  const validArgs = isTest ? args.length === 3 && input === '--links' && !!output
+  const isAccessChange = command === 'set-in-person';
+  const validArgs = isAccessChange ? args.length === 3 && ['true', 'false'].includes(flag)
+    : isTest ? args.length === 3 && input === '--links' && !!output
     : createsLinks ? args.length === 4 && flag === '--links' && !!output : args.length === 2;
-  if (!input || !validArgs || !['import', 'create-test', 'rotate', 'revoke', 'export', 'backup'].includes(command)) {
+  if (!input || !validArgs || !['import', 'create-test', 'rotate', 'revoke', 'set-in-person', 'export', 'backup'].includes(command)) {
     throw new Error(usage);
   }
   process.umask(0o077);
@@ -82,12 +85,15 @@ export function runAdmin(args: string[]) {
           console.log('Invitation link replaced. The old link is inactive.');
         }
       });
+    } else if (isAccessChange) {
+      store.setInPerson(input, flag === 'true');
+      console.log('In-person invitation access updated. The existing link and any saved RSVP are preserved.');
     } else if (command === 'revoke') {
       store.revoke(input);
       console.log('Invitation link revoked.');
     } else if (command === 'export') {
       const rows = store.exportRows();
-      const headers = ['owner_key', 'label', 'revoked_at', 'expires_at', 'revision', 'notes', 'submitted_at', 'name', 'is_plus_one', 'attending', 'dietary_requirements', 'response_name'];
+      const headers = ['owner_key', 'label', 'invited_in_person', 'revoked_at', 'expires_at', 'revision', 'notes', 'submitted_at', 'name', 'is_plus_one', 'attending', 'dietary_requirements', 'response_name'];
       newFile(resolve(input), (fd) => writeFileSync(fd, csv([headers, ...rows.map((row) => headers.map((header) => row[header]))])));
       console.log('Responses exported.');
     } else if (command === 'backup') {
