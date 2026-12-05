@@ -21,14 +21,13 @@ export default function InvitationLetter({ controls, pulled, cleared, raised }: 
           <div className="card-symbol">✦</div>
           <p className="card-kicker">A WEDDING INVITATION</p>
           <h2 className="card-names">M <span>&amp;</span> S</h2>
-          <div className="card-divider"><span>✧</span></div>
-          <p className="card-message">A new chapter<br />begins</p>
+          {/* <div className="card-divider"><span>✧</span></div>
+          <p className="card-message">A new chapter<br />begins</p> */}
           <motion.p
             className="open-label"
             animate={{ opacity: [0.55, 1, 0.55] }}
             transition={{ duration: 2.5, repeat: Infinity, ease: "easeInOut" }}
           >
-            OPEN INVITATION
           </motion.p>
         </div>
       </motion.div>

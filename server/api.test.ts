@@ -246,6 +246,74 @@ test('deadline is enforced server-side but existing responses remain readable', 
   }, { rsvpClosesAt: '2020-01-01T00:00:00Z' });
 });
 
+test('stream-only invitations read the page configuration but cannot write RSVPs or change their permissions', async () => {
+  await fixture(async ({ store, created, base }) => {
+    const [online] = seed(store, [{ ...sam, key: 'online', label: 'Online Guest', invitedInPerson: false }]);
+    const headers = { Authorization: `Bearer ${online.token}`, 'Content-Type': 'application/json' };
+    const read = await fetch(`${base}/api/invitation`, { headers });
+    assert.equal(read.status, 200);
+    const json = await read.json() as { invitedInPerson: boolean; canRespond: boolean; livestream: { videoId: string; startsAt: string; timeZone: string } };
+    assert.equal(json.invitedInPerson, false);
+    assert.equal(json.canRespond, false);
+    assert.equal(json.livestream.videoId, 'abcdefghijk');
+    assert.equal(json.livestream.startsAt, '2027-02-02T04:30:00.000Z');
+    assert.equal(json.livestream.timeZone, 'Australia/Sydney');
+    for (const body of [responseBody(store, online.token), { ...responseBody(store, online.token), invitedInPerson: true }, {}]) {
+      const save = await fetch(`${base}/api/rsvp`, { method: 'PUT', headers, body: JSON.stringify(body) });
+      assert.equal(save.status, 403);
+      assert.equal((await save.json() as { error: { code: string } }).error.code, 'rsvp_not_available');
+    }
+    assert.throws(() => store.save(online.token, responseBody(store, online.token)), /livestream/);
+    assert.equal(store.view(store.authenticate(online.token)).revision, 0);
+    const allowed = created[0].token;
+    const payload = responseBody(store, allowed);
+    assert.equal((await fetch(`${base}/api/rsvp`, { method: 'PUT', headers: { ...headers, Authorization: `Bearer ${allowed}` }, body: JSON.stringify(payload) })).status, 200);
+    store.setInPerson('alex', false);
+    assert.equal((await fetch(`${base}/api/rsvp`, { method: 'PUT', headers: { ...headers, Authorization: `Bearer ${allowed}` }, body: JSON.stringify(payload) })).status, 403);
+    store.setInPerson('alex', true);
+    assert.equal(store.view(store.authenticate(allowed)).revision, 1);
+  }, readConfig({ YOUTUBE_LIVESTREAM_VIDEO_ID: 'abcdefghijk' }));
+  assert.throws(() => readConfig({ YOUTUBE_LIVESTREAM_VIDEO_ID: 'https://youtube.com/watch?v=anything' }), /video ID/);
+  assert.throws(() => readConfig({ LIVESTREAM_STARTS_AT: '2027-02-02T15:30:00' }), /timezone/);
+});
+
+test('version-one databases upgrade without changing existing invitation links or saved replies', () => {
+  const dir = tempDir();
+  try {
+    const path = join(dir, 'legacy.sqlite');
+    let store = new Store(path);
+    const [invite] = seed(store, [alex]);
+    store.save(invite.token, responseBody(store, invite.token));
+    // Recreate the schema actually used before invitation types were introduced.
+    store.db.exec('ALTER TABLE invitations DROP COLUMN invited_in_person; PRAGMA user_version = 1;');
+    store.close();
+    store = new Store(path);
+    const migrated = store.view(store.authenticate(invite.token));
+    assert.equal(migrated.invitedInPerson, true);
+    assert.equal(migrated.revision, 1);
+    assert.equal(migrated.rsvp!.notes, 'Looking forward to it!');
+    assert.equal(migrated.rsvp!.guests[1].name, 'Jamie Example');
+    assert.equal(store.db.prepare('PRAGMA user_version').get()!.user_version, 2);
+    store.setInPerson('alex', false);
+    store.close();
+    store = new Store(path);
+    assert.equal(store.view(store.authenticate(invite.token)).invitedInPerson, false);
+    assert.throws(() => store.save(invite.token, responseBody(store, invite.token, 1)), /livestream/);
+    store.close();
+  } finally { cleanup(dir); }
+});
+
+test('CSV flags require explicit, consistent booleans while legacy imports retain in-person access', () => {
+  const legacy = 'invitation_key,invitation_label,guest_name,is_plus_one,expires_at\na,Alex,Alex Example,false,\n';
+  assert.equal(invitesFromCsv(legacy)[0].invitedInPerson, true);
+  const header = 'invitation_key,invitation_label,guest_name,is_plus_one,expires_at,invited_in_person\n';
+  const text = `${header}online,Online household,Alex Example,false,,false\nonline,Online household,Jamie Example,false,,false\n`;
+  assert.equal(invitesFromCsv(text)[0].invitedInPerson, false);
+  assert.throws(() => invitesFromCsv(text.replace('Jamie Example,false,,false', 'Jamie Example,false,,true')), /Inconsistent/);
+  assert.throws(() => invitesFromCsv(`${header}a,Alex,Alex Example,false,,\n`), /invited_in_person/);
+  assert.throws(() => invitesFromCsv(`${header}a,Alex,Alex Example,false,,yes\n`), /invited_in_person/);
+});
+
 test('IP and token limits work; forwarded headers are ignored unless explicitly trusted', async () => {
   await fixture(async ({ created, base }) => {
     for (let count = 0; count < 3; count++) {
@@ -345,6 +413,8 @@ test('private CLI creates secret links without printing them and refuses output 
     const testLinks = join(dir, 'test-links.csv');
     assert.equal(run('create-test', '--links', testLinks).status, 0);
     assert.equal(run('create-test', '--links', join(dir, 'duplicate-test-links.csv')).status, 1);
+    assert.equal(run('set-in-person', 'test-guest', 'false').status, 0);
+    assert.equal(run('set-in-person', 'test-guest', 'yes').status, 1);
     const testUrl = new URL(parseCsv(readFileSync(testLinks, 'utf8'))[1][2]);
     assert.equal(testUrl.origin, 'https://wedding.example.com');
     assert.equal(testUrl.search, '');
@@ -352,6 +422,7 @@ test('private CLI creates secret links without printing them and refuses output 
     const testStore = new Store(env.DATABASE_PATH);
     assert.equal(testStore.view(testStore.authenticate(testToken)).guests[0].name, 'Test Guest');
     assert.equal(testStore.view(testStore.authenticate(testToken)).guests.length, 1);
+    assert.equal(testStore.view(testStore.authenticate(testToken)).invitedInPerson, false);
     testStore.close();
     const failedEnv = { ...env, PUBLIC_BASE_URL: 'http://insecure.example.com/' };
     assert.equal(spawnSync(process.execPath, ['--experimental-strip-types', cli, 'rotate', 'a', '--links', join(dir, 'bad.csv')], { env: failedEnv }).status, 1);

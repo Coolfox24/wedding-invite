@@ -1,0 +1,27 @@
+.livestream-section { padding-top: 4rem; scroll-margin-top: 6rem; }
+.livestream-card { padding: clamp(1rem, 4vw, 3rem); border: 1px solid rgba(167, 138, 89, .45); background: #fbf9f1; text-align: center; }
+.livestream-intro { max-width: 620px; margin: 0 auto 2rem; color: #626659; font-size: 1.15rem; line-height: 1.8; }
+.livestream-schedule { margin-bottom: 2rem; padding: 1.8rem 1rem; border-block: 1px solid rgba(167, 138, 89, .3); background: #eef0e8; }
+.livestream-schedule .eyebrow { margin-top: 0; font-size: .85rem; }
+.livestream-schedule time { display: grid; gap: .5rem; color: #344538; }
+.livestream-schedule time > span:first-child { font-family: "Cinzel", serif; font-size: clamp(1rem, 2.5vw, 1.3rem); }
+.livestream-schedule strong { font-family: "Cinzel", serif; font-size: clamp(2.7rem, 7vw, 4rem); font-weight: 400; }
+.livestream-schedule time > span:last-child { font-size: 1rem; line-height: 1.6; }
+.livestream-schedule .livestream-reference { margin: 1.2rem 0 0; color: #626659; font-size: .95rem; line-height: 1.6; }
+.livestream-schedule > p:last-child { margin-bottom: 0; color: #626659; font-size: 1rem; line-height: 1.6; }
+.livestream-player { width: 100%; min-width: 0; min-height: 240px; aspect-ratio: 16 / 9; background: #243c2d; }
+.livestream-player iframe { display: block; width: 100%; height: 100%; min-height: 240px; border: 0; }
+.livestream-placeholder { min-height: 240px; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; padding: 1.5rem; color: #f0e4c8; }
+.livestream-play-symbol { font-size: 2.7rem; line-height: 1; color: #c8a85b; }
+.livestream-placeholder p { margin: 0; font-size: clamp(1.2rem, 3vw, 1.7rem); font-style: italic; }
+.livestream-load { padding: .85rem 1.5rem; border: 1px solid #c8a85b; background: #f0e4c8; color: #243c2d; font: inherit; font-size: 1.05rem; cursor: pointer; }
+.livestream-load:hover { background: #fff9e9; }
+.livestream-load:focus-visible { outline: 3px solid #c8a85b; outline-offset: 5px; }
+.livestream-placeholder small { font-size: .9rem; line-height: 1.5; }
+.livestream-help { max-width: 620px; margin: 1.5rem auto 0; color: #626659; font-size: 1rem; line-height: 1.7; }
+.livestream-card > .text-link { margin-top: 1rem; font-size: .85rem; }
+@media (max-width: 460px) {
+  .livestream-section { scroll-margin-top: 8rem; }
+  .livestream-schedule { padding-inline: .75rem; }
+  .livestream-schedule .eyebrow { line-height: 1.7; }
+}

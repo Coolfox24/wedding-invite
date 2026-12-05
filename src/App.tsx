@@ -7,10 +7,19 @@ import WeddingTimeline from "./components/WeddingTimeline";
 import RsvpForm from './components/RsvpForm';
 import InvitationGate from './components/InvitationGate';
 import ContactDetails from './components/ContactDetails';
+import Livestream from './components/Livestream';
+import OurStory from './components/OurStory';
 import type { InvitationSession } from './lib/invitation-session';
 import type { Invitation } from './lib/rsvp-api';
 
 const weddingDate = new Date(2027, 1, 2, 0, 0, 0);
+const weddingPalette = [
+  { name: 'Ivory', colour: '#f5f1e6' },
+  { name: 'Warm beige', colour: '#d9cdb8' },
+  { name: 'Sage', colour: '#89b27a' },
+  { name: 'Olive green', colour: '#556b2f' },
+  { name: 'Taupe', colour: '#b7a99a' },
+];
 
 function useCountdown() {
   const [now, setNow] = useState(() => Date.now());
@@ -142,7 +151,8 @@ function WeddingInvitation({ invitationSession, invitation }: { invitationSessio
                 <a href="#invitation">Invitation</a>
                 <a href="#story">Our Story</a>
                 <a href="#details">The Day</a>
-                <a href="#rsvp">RSVP</a>
+                {invitation.invitedInPerson && <a href="#rsvp">RSVP</a>}
+                <a href="#livestream">Livestream</a>
               </nav>
               <span className="header-date">02 · 02 · 2027</span>
             </header>
@@ -151,7 +161,7 @@ function WeddingInvitation({ invitationSession, invitation }: { invitationSessio
               <BotanicalMark className="hero-botanical hero-botanical-left" />
               <BotanicalMark className="hero-botanical hero-botanical-right" />
               <p className="eyebrow">Together with their families</p>
-              <p className="hero-invite">joyfully invite you to celebrate their wedding day</p>
+              <p className="hero-invite">{invitation.invitedInPerson ? 'joyfully invite you to celebrate their wedding day' : 'joyfully invite you to join their wedding livestream'}</p>
               <h1>Matt <span>&amp;</span> Sarah</h1>
               <div className="hero-rule"><i>✦</i></div>
               <p className="hero-date">Tuesday <span>·</span> 2 February 2027</p>
@@ -169,7 +179,7 @@ function WeddingInvitation({ invitationSession, invitation }: { invitationSessio
                 <BotanicalMark className="copy-botanical" />
                 <p className="copy-recipient">Dear {invitation.label},</p>
                 <p>With grateful hearts,</p>
-                <p>we invite you to join us as we exchange vows<br className="desktop-break" /> and begin our journey as husband and wife.</p>
+                <p>we invite you to join us{invitation.invitedInPerson ? '' : ' online'} as we exchange vows<br className="desktop-break" /> and begin our journey as husband and wife.</p>
                 <p className="copy-signoff">Matt <span>&amp;</span> Sarah</p>
                 <p className="copy-date">Tuesday, 2 February 2027</p>
               </div>
@@ -209,36 +219,7 @@ function WeddingInvitation({ invitationSession, invitation }: { invitationSessio
               </div>
             </section>
 
-            <section className="story-section section-shell" id="story" data-scroll-reveal>
-              <div className="story-art">
-                <div className="story-art-frame"><BotanicalMark className="story-botanical" /><span>M <i>&amp;</i> S</span></div>
-                <p className="art-caption">A woodland beginning</p>
-              </div>
-              <div className="story-copy">
-                <p className="eyebrow">Two journeys, one story</p>
-                <h2>Our Story</h2>
-                <p>What began as two individual journeys became a story we never expected.</p>
-                <p>Through God’s grace, love, laughter and countless little moments, our paths became one.</p>
-                <p>Now, we’re beginning our greatest adventure yet — a lifetime together.</p>
-                <span className="story-flourish">❦</span>
-              </div>
-            </section>
-
-            <section className="gallery-section section-shell" data-scroll-reveal>
-              <div className="section-heading">
-                <p className="eyebrow">A little piece of our story</p>
-                <h2>A Few Moments Along the Way</h2>
-                <span className="heading-flourish">❦</span>
-              </div>
-              <div className="gallery-grid" data-scroll-stagger>
-                {["Our early days", "Favourite date", "Family", "The proposal", "Road trips & adventures", "Engagement portraits"].map((caption, index) => (
-                  <figure className={`gallery-frame gallery-frame-${index + 1}`} key={caption}>
-                    <div className="gallery-placeholder"><BotanicalMark /><span>S <i>&amp;</i> M</span></div>
-                    <figcaption>{caption}</figcaption>
-                  </figure>
-                ))}
-              </div>
-            </section>
+            <OurStory />
 
             <section className="details-section section-shell" id="details" data-scroll-reveal>
               <div className="section-heading">
@@ -276,7 +257,7 @@ function WeddingInvitation({ invitationSession, invitation }: { invitationSessio
 
             <WeddingTimeline />
 
-            <section className="style-section section-shell" data-scroll-reveal data-scroll-stagger>
+            <section className="style-section section-shell" id="dress-code" data-scroll-reveal data-scroll-stagger>
               <article className="dress-code">
                 <p className="eyebrow">A little guidance</p>
                 <h2>Dress Code</h2>
@@ -290,18 +271,16 @@ function WeddingInvitation({ invitationSession, invitation }: { invitationSessio
               <article className="palette-card">
                 <p className="eyebrow">Inspired by the garden</p>
                 <h2>Our Wedding Palette</h2>
-                <div className="swatches" aria-label="Ivory, warm beige, sage, olive green, and taupe">
-                  <span style={{ backgroundColor: "#f5f1e6" }} />
-                  <span style={{ backgroundColor: "#d9cdb8" }} />
-                  <span style={{ backgroundColor: "#89b27a" }} />
-                  <span style={{ backgroundColor: "#556b2f" }} />
-                  <span style={{ backgroundColor: "#b7a99a" }} />
+                <div className="swatches" role="group" aria-label="Our wedding colours">
+                  {weddingPalette.map(({ name, colour }) => <figure className="palette-swatch" key={name}>
+                    <span style={{ backgroundColor: colour }} aria-hidden="true" />
+                    <figcaption>{name}</figcaption>
+                  </figure>)}
                 </div>
-                <p>Ivory <i>·</i> Warm Beige <i>·</i> Sage <i>·</i> Olive <i>·</i> Taupe</p>
               </article>
             </section>
 
-            <section className="rsvp-section section-shell" id="rsvp" data-scroll-reveal>
+            {invitation.invitedInPerson && <section className="rsvp-section section-shell" id="rsvp" data-scroll-reveal>
               <div className="rsvp-card">
                 <BotanicalMark className="rsvp-botanical" />
                 <p className="eyebrow">We hope you can join us</p>
@@ -311,26 +290,56 @@ function WeddingInvitation({ invitationSession, invitation }: { invitationSessio
                 <p className="rsvp-deadline">Kindly reply by <strong>Friday, 11 December 2026</strong></p>
               </div>
               <div className="plus-one-note"><span>With love,</span><p>Kindly note that invitations are intended for the guests named on the invitation. Please refer to the name(s) listed above for your invitation details.</p></div>
-            </section>
+            </section>}
 
-            <section className="extras-section section-shell" data-scroll-reveal data-scroll-stagger>
-              <article className="extra-card">
+            <Livestream stream={invitation.livestream} invitedInPerson={invitation.invitedInPerson} />
+
+            <section className="extras-section section-shell" id="guest-details" data-scroll-reveal data-scroll-stagger>
+              <article className="extra-card" id="gifts">
                 <span className="extra-icon">♡</span>
                 <p className="eyebrow">A little note from us</p>
                 <h2>Your Presence Is Our Gift</h2>
                 <p>Having you celebrate with us is already more than enough.</p>
                 <p>Should you wish to bless us with a gift, we would be deeply grateful.</p>
                 <p>For those who have kindly asked, a contribution towards our future together would be sincerely appreciated.</p>
-                <a className="text-link" href="#gifts">Gift registry <span>↗</span></a>
-                <div id="gifts" className="gift-link-placeholder">[LINK]</div>
+                <a className="text-link" href="https://www.easyregistry.com.au/Registry/Gifts/mattandsarah2027" target="_blank" rel="noopener noreferrer">Visit our gift registry</a>
               </article>
               <article className="extra-card stay-card">
                 <span className="extra-icon">⌂</span>
                 <p className="eyebrow">For our travelling guests</p>
                 <h2>Where to Stay</h2>
-                <div className="hotel-placeholder"><strong>[Hotel Name]</strong><span>[Address]</span><span>[Booking Link]</span></div>
-                <div className="hotel-placeholder"><strong>[Hotel Name]</strong><span>[Address]</span><span>[Booking Link]</span></div>
+                <div className="stay-option">
+                  <h3>Chapel Hill Retreat</h3>
+                  <p>Chapel Hill Retreat can provide on-site accommodation for the wedding night. Please contact the venue directly for availability and booking details.</p>
+                  <a className="text-link" href="https://www.chapelhillretreat.com.au/wedding-accommodation-blue-mountains-sydney/" target="_blank" rel="noopener noreferrer">Chapel Hill accommodation</a>
+                </div>
+                <div className="stay-option">
+                  <h3>Stay nearby</h3>
+                  <p>You can also explore Airbnb stays in Berambing and the surrounding area.</p>
+                  <a className="text-link" href="https://www.airbnb.com.au/berambing-australia/stays" target="_blank" rel="noopener noreferrer">Find nearby Airbnbs</a>
+                </div>
               </article>
+            </section>
+
+            <section className="photo-sharing-section section-shell" id="share-photos" aria-labelledby="photo-sharing-heading" data-scroll-reveal>
+              <div className="section-heading">
+                <p className="eyebrow">Through your eyes</p>
+                <h2 id="photo-sharing-heading">Memories From Our Day</h2>
+                <span className="heading-flourish" aria-hidden="true">❦</span>
+              </div>
+              <div className="photo-sharing-card">
+                <div className="photo-upload-note">
+                  <h3>Share your photos with us</h3>
+                  <p>Help us collect the little moments we might miss. We’ll add a link here where you can upload your photos from the day.</p>
+                  <p className="photo-upload-pending">Photo upload link coming soon</p>
+                  <p>QR codes may also be available on the tables for easy uploads from your phone.</p>
+                </div>
+                <div className="social-sharing-note">
+                  <h3>A little favour</h3>
+                  <p>Please wait until Sarah and Matt have shared their official wedding photos before posting any photos from the day on social media.</p>
+                  <p>We’d love to share those first moments with everyone ourselves. Thank you for helping us make that possible.</p>
+                </div>
+              </div>
             </section>
 
             <section className="faq-section section-shell" data-scroll-reveal>
@@ -355,7 +364,7 @@ function WeddingInvitation({ invitationSession, invitation }: { invitationSessio
                     />
                   </div>
                 </details>
-                <details><summary>When should I RSVP?</summary><p>Please RSVP by Friday, 11 December 2026.</p></details>
+                {invitation.invitedInPerson && <details><summary>When should I RSVP?</summary><p>Please RSVP by Friday, 11 December 2026.</p></details>}
                 <details>
                   <summary id="faq-contact">Who can I contact with questions?</summary>
                   {invitation.contacts.length > 0 ? <ContactDetails contacts={invitation.contacts} /> : <p>Please contact Matt or Sarah using the details you already have.</p>}

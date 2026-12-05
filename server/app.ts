@@ -173,15 +173,16 @@ export function createApp(store: Store, config: Config, options: { staticDirecto
       }
       const closed = config.rsvpClosesAt !== null && Date.parse(config.rsvpClosesAt) <= now();
       if (req.method === 'GET') {
-        return send(res, 200, { ...store.view(invitation), rsvpClosesAt: config.rsvpClosesAt, canRespond: !closed, contacts: config.hostContacts });
+        return send(res, 200, { ...store.view(invitation), rsvpClosesAt: config.rsvpClosesAt, canRespond: !closed && invitation.invited_in_person === 1, contacts: config.hostContacts, livestream: config.livestream });
       }
+      if (invitation.invited_in_person !== 1) throw new HttpError(403, 'rsvp_not_available', 'This invitation is for the livestream and cannot submit an RSVP.');
       if (closed) throw new HttpError(403, 'rsvp_closed', 'The RSVP deadline has passed. Please contact the hosts.');
       const body = await jsonBody(req);
       // Deadlines and token expiry must also be checked after a slow body upload.
       if (config.rsvpClosesAt && Date.parse(config.rsvpClosesAt) <= now()) {
         throw new HttpError(403, 'rsvp_closed', 'The RSVP deadline has passed. Please contact the hosts.');
       }
-      send(res, 200, { ...store.save(token, body, now()), rsvpClosesAt: config.rsvpClosesAt, canRespond: true, contacts: config.hostContacts });
+      send(res, 200, { ...store.save(token, body, now()), rsvpClosesAt: config.rsvpClosesAt, canRespond: true, contacts: config.hostContacts, livestream: config.livestream });
     })().catch((error: unknown) => {
       req.resume();
       if (res.destroyed || res.writableEnded) return;

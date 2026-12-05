@@ -4,6 +4,9 @@ Antique gold — #C8A85B
 Warm parchment — #F0E4C8
 Dark ink — #211C16
 
+For rapid local development in WSL, follow [the setup guide](deploy/WSL-DEVELOPMENT.md).
+It runs the frontend with live updates and the API against a separate local database.
+
 RSVP backend: see [server/README.md](server/README.md) for API endpoints, private guest
 management, local development, and Docker/Kubernetes/Cloudflare Tunnel deployment.
 

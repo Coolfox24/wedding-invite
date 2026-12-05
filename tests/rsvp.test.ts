@@ -6,12 +6,30 @@ import { tmpdir } from 'node:os';
 import { join, relative, resolve } from 'node:path';
 import { test } from 'node:test';
 import { captureInvitationSession } from '../src/lib/invitation-session.ts';
+import { formatEventTime } from '../src/lib/event-time.ts';
 import { loadInvitation, RsvpError, saveRsvp } from '../src/lib/rsvp-api.ts';
 import type { RsvpPayload } from '../src/lib/rsvp-api.ts';
 import { createApp } from '../server/app.ts';
 import { readConfig } from '../server/config.ts';
 import { Store } from '../server/database.ts';
 import type { CreatedInvite } from '../server/database.ts';
+
+test('livestream times follow viewer timezones, calendar dates and daylight saving', () => {
+  const start = '2027-02-02T04:30:00.000Z';
+  const time = (zone: string, instant = start) => formatEventTime(instant, zone).time.replace(/\s+/g, ' ');
+  assert.equal(time('Australia/Sydney'), '3:30 pm');
+  assert.equal(time('Asia/Manila'), '12:30 pm');
+  assert.equal(time('Europe/London'), '4:30 am');
+  assert.match(formatEventTime(start, 'Asia/Manila').date, /2 February 2027/);
+  assert.match(formatEventTime(start, 'Europe/London').date, /2 February 2027/);
+  assert.equal(time('America/New_York'), '11:30 pm');
+  assert.match(formatEventTime(start, 'America/New_York').date, /1 February 2027/);
+  const ceremony = '2027-02-02T16:00:00+11:00';
+  assert.equal(time('Asia/Manila', ceremony), '1:00 pm');
+  assert.equal(time('Europe/London', ceremony), '5:00 am');
+  assert.match(formatEventTime(ceremony, 'America/New_York').date, /2 February 2027/);
+  assert.equal(time('Europe/London', '2027-07-02T15:30:00+10:00'), '6:30 am');
+});
 
 function memoryStorage() {
   const data = new Map<string, string>();
@@ -54,7 +72,7 @@ test('a fresh fragment works if session storage is disabled', () => {
 test('API client sends credentials only in a bearer header to fixed API paths', async () => {
   const token = 'a'.repeat(43);
   let calls = 0;
-  const response = { label: 'Test Guest', guests: [{ id: 'test-id', name: 'Test Guest', isPlusOne: false }], expiresAt: null, rsvp: null, revision: 0, rsvpClosesAt: null, canRespond: true, contacts: [] };
+  const response = { label: 'Test Guest', invitedInPerson: true, guests: [{ id: 'test-id', name: 'Test Guest', isPlusOne: false }], expiresAt: null, rsvp: null, revision: 0, rsvpClosesAt: null, canRespond: true, contacts: [], livestream: { videoId: 'dCiPqnHOGIs', startsAt: '2027-02-02T04:30:00.000Z', timeZone: 'Australia/Sydney' } };
   const mock: typeof fetch = async (url, init) => {
     calls++;
     assert.equal(url, '/api/invitation');
@@ -119,6 +137,8 @@ test('frontend client saves a personal RSVP, prevents impersonation/conflicts, a
     assert.equal(invitation.guests.length, 1);
     assert.equal(invitation.guests[0].name, 'Test Guest');
     assert.equal(invitation.rsvp, null);
+    assert.equal(invitation.invitedInPerson, true);
+    assert.equal(invitation.livestream.videoId, 'dCiPqnHOGIs');
     const other = await loadInvitation(created[1].token, { fetch: adapter });
     const payload: RsvpPayload = { revision: 0, guests: [{ id: invitation.guests[0].id, attending: true, dietaryRequirements: 'Vegetarian' }], notes: 'Frontend to SQLite test' };
     await assert.rejects(saveRsvp(token, { ...payload, guests: [{ ...payload.guests[0], id: other.guests[0].id }] }, { fetch: adapter }), (error: unknown) => error instanceof RsvpError && error.status === 400);
@@ -137,6 +157,13 @@ test('frontend client saves a personal RSVP, prevents impersonation/conflicts, a
     const restored = await loadInvitation(token, { fetch: adapter });
     assert.equal(restored.rsvp!.notes, payload.notes);
     assert.equal(restored.rsvp!.guests[0].dietaryRequirements, 'Vegetarian');
+    store.setInPerson('test-guest', false);
+    const online = await loadInvitation(token, { fetch: adapter });
+    assert.equal(online.invitedInPerson, false);
+    assert.equal(online.canRespond, false);
+    assert.equal(online.livestream.startsAt, '2027-02-02T04:30:00.000Z');
+    await assert.rejects(saveRsvp(token, { ...payload, revision: online.revision }, { fetch: adapter }), (error: unknown) => error instanceof RsvpError && error.status === 403 && error.code === 'rsvp_not_available');
+    assert.equal(store.view(store.authenticate(token)).revision, online.revision);
     store.revoke('test-guest');
     await assert.rejects(loadInvitation(token, { fetch: adapter }), (error: unknown) => error instanceof RsvpError && error.status === 401);
   } finally {

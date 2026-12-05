@@ -10,6 +10,7 @@ interface InviteRow {
   id: string;
   owner_key: string;
   label: string;
+  invited_in_person: number;
   expires_at: string | null;
   revoked_at: string | null;
   revision: number;
@@ -73,7 +74,16 @@ export class Store {
         PRAGMA user_version = 1;
         COMMIT;
       `);
-    } else if (version !== 1) {
+    }
+    if (version === 0 || version === 1) {
+      // Preserve every existing link and RSVP: old invitations remain in-person.
+      this.db.exec(`
+        BEGIN IMMEDIATE;
+        ALTER TABLE invitations ADD COLUMN invited_in_person INTEGER NOT NULL DEFAULT 1 CHECK(invited_in_person IN (0, 1));
+        PRAGMA user_version = 2;
+        COMMIT;
+      `);
+    } else if (version !== 2) {
       this.db.close();
       throw new Error('Unsupported database schema version.');
     }
@@ -113,6 +123,7 @@ export class Store {
     const rows = this.guestRows(invitation.id);
     return {
       label: invitation.label,
+      invitedInPerson: invitation.invited_in_person === 1,
       expiresAt: invitation.expires_at,
       guests: rows.map((guest) => ({ id: guest.id, name: guest.name, isPlusOne: guest.is_plus_one === 1 })),
       rsvp: invitation.submitted_at ? {
@@ -132,6 +143,7 @@ export class Store {
     return this.transaction(() => {
       // Re-check authorization inside the transaction, including revocation/expiry.
       const invitation = this.authenticate(token, now);
+      if (invitation.invited_in_person !== 1) throw new HttpError(403, 'rsvp_not_available', 'This invitation is for the livestream and cannot submit an RSVP.');
       const input = validateRsvp(value, this.guests(invitation.id));
       if (input.revision !== invitation.revision) {
         // A network retry of the last successful PUT is safe and idempotent.
@@ -160,15 +172,15 @@ export class Store {
         const existing = this.db.prepare('SELECT * FROM invitations WHERE owner_key = ?').get(input.key) as unknown as InviteRow | undefined;
         if (existing) {
           const guests = this.guests(existing.id).map(({ name, isPlusOne }) => ({ name, isPlusOne }));
-          if (existing.label !== input.label || existing.expires_at !== input.expiresAt || JSON.stringify(guests) !== JSON.stringify(input.guests)) {
+          if (existing.label !== input.label || existing.expires_at !== input.expiresAt || existing.invited_in_person !== Number(input.invitedInPerson) || JSON.stringify(guests) !== JSON.stringify(input.guests)) {
             throw new Error(`Invitation ${input.key} already exists with different details. Import does not replace existing invitations.`);
           }
           continue;
         }
         const id = randomUUID();
         const token = randomBytes(32).toString('base64url');
-        this.db.prepare('INSERT INTO invitations (id, owner_key, label, token_hash, expires_at, created_at) VALUES (?, ?, ?, ?, ?, ?)')
-          .run(id, input.key, input.label, hashToken(token), input.expiresAt, new Date().toISOString());
+        this.db.prepare('INSERT INTO invitations (id, owner_key, label, token_hash, expires_at, created_at, invited_in_person) VALUES (?, ?, ?, ?, ?, ?, ?)')
+          .run(id, input.key, input.label, hashToken(token), input.expiresAt, new Date().toISOString(), Number(input.invitedInPerson));
         const insert = this.db.prepare('INSERT INTO guests (id, invitation_id, position, name, is_plus_one) VALUES (?, ?, ?, ?, ?)');
         input.guests.forEach((guest, position) => insert.run(randomUUID(), id, position, guest.name, Number(guest.isPlusOne)));
         created.push({ key: input.key, label: input.label, token });
@@ -194,9 +206,15 @@ export class Store {
     if (result.changes !== 1) throw new Error('Invitation key not found.');
   }
 
+  setInPerson(key: string, invitedInPerson: boolean) {
+    if (typeof invitedInPerson !== 'boolean') throw new Error('In-person access must be true or false.');
+    const result = this.db.prepare('UPDATE invitations SET invited_in_person = ? WHERE owner_key = ?').run(Number(invitedInPerson), key);
+    if (result.changes !== 1) throw new Error('Invitation key not found.');
+  }
+
   exportRows() {
     return this.db.prepare(`
-      SELECT i.owner_key, i.label, i.revoked_at, i.expires_at, i.revision, i.notes, i.submitted_at,
+      SELECT i.owner_key, i.label, i.invited_in_person, i.revoked_at, i.expires_at, i.revision, i.notes, i.submitted_at,
         g.name, g.is_plus_one, g.attending, g.dietary_requirements, g.response_name
       FROM invitations i JOIN guests g ON g.invitation_id = i.id ORDER BY i.owner_key, g.position
     `).all();

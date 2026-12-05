@@ -125,6 +125,64 @@ docker exec "$CONTAINER" node /app/dist-server/cli.js revoke test-guest
 Revocation leaves its response in the owner export but blocks reads and writes
 using that link. Rotating a revoked invitation reactivates it.
 
+## In-person and livestream invitations
+
+Invitations now have an `invited_in_person` flag. Existing databases upgrade
+automatically and keep **all current invitations in-person**, preserving their
+links and saved replies. Back up the existing database before upgrading the image.
+
+New CSV imports can include a sixth column:
+
+```csv
+invitation_key,invitation_label,guest_name,is_plus_one,expires_at,invited_in_person
+alex-jamie,Alex and Jamie,Alex Example,false,,true
+alex-jamie,Alex and Jamie,Jamie Example,false,,true
+online-family,Online Family,Online Test Guest,false,,false
+```
+
+Use `true` for RSVP plus livestream access, or `false` for livestream access
+without RSVP. Every row in a household must use the same flag. Legacy five-column
+CSVs still work and default to in-person. The new column requires an explicit
+`true` or `false`; an empty value is rejected.
+
+Import with the existing private CLI. To change an existing invitation without
+replacing its link or deleting any reply:
+
+```sh
+docker exec "$CONTAINER" node /app/dist-server/cli.js set-in-person INVITATION-KEY false
+```
+
+Set it back to `true` to restore RSVP access. The API enforces this permission for
+every write; changing the page or posting a forged flag cannot enable RSVP.
+All invitation types still require a valid personal link to view the page.
+
+The livestream defaults to `dCiPqnHOGIs`, scheduled for **Tuesday, 2 February 2027
+at 3:30 pm Sydney time (AEDT / UTC+11)**. Change either value in the wedding
+container's environment, then recreate the service; no image rebuild is needed:
+
+```yaml
+    environment:
+      YOUTUBE_LIVESTREAM_VIDEO_ID: "dCiPqnHOGIs"
+      LIVESTREAM_STARTS_AT: "2027-02-02T15:30:00+11:00"
+```
+
+The livestream section displays the date and start time in each viewer's device
+timezone, labels that timezone, and keeps the Sydney date/time as a reference.
+For this broadcast, viewers in the Philippines see **12:30 pm on 2 February**;
+UK viewers see **4:30 am on 2 February**. The ceremony time in that section is
+also converted locally. The original timestamp retains its explicit offset;
+do not replace it with a timezone-free date or a viewer-specific time.
+
+Add these alongside the existing environment settings. Configure the YouTube
+stream to allow embedding. The page loads the player only after **Load
+livestream** is selected, does not autoplay, and pauses optional background
+music when the player or YouTube fallback is opened. The iframe sends only the
+site origin as its referrer (never the invitation token), as required for
+[YouTube player identification](https://developers.google.com/youtube/iframe_api_reference#onError).
+Video comes directly from YouTube to the guest's browser; the homelab does not
+proxy video traffic. Before the broadcast starts, YouTube controls the waiting
+screen. The site displays the scheduled time, not an inferred live status.
+
 ## Security behavior
 
 - Each link contains a random 256-bit token; only its hash is stored in SQLite.

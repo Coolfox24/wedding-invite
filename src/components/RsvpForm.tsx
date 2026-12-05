@@ -113,6 +113,7 @@ export default function RsvpForm({ session, initialInvitation }: { session: Invi
         setInactive(error.status === 401);
         setCooldown(error.retryAfter);
         if (error.code === 'rsvp_closed') setInvitation((current) => current ? { ...current, canRespond: false } : current);
+        if (error.code === 'rsvp_not_available') setInvitation((current) => current ? { ...current, invitedInPerson: false, canRespond: false } : current);
       } else setError('Your reply could not be saved. Your answers are still here; please try again.');
     } finally {
       inFlight.current = false;
@@ -134,6 +135,8 @@ export default function RsvpForm({ session, initialInvitation }: { session: Invi
       <p>Please <a href="#faq-contact">ask Matt or Sarah for a new link</a>.</p>
     </div>
   );
+
+  if (invitation && !invitation.invitedInPerson) return <p>This invitation is for the livestream. Please <a href="#livestream">join us online</a>; an in-person RSVP is not needed.</p>;
 
   return (
     <div className="rsvp-form-wrap" aria-busy={loading || saving}>

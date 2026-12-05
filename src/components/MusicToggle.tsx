@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import "./MusicToggle.css";
+import { PAUSE_BACKGROUND_MUSIC_EVENT } from '../lib/media';
 
 const videoId = "uFvzIw8wDHs";
 
@@ -83,6 +84,18 @@ export default function MusicToggle() {
   const clearPlaybackTimeout = useCallback(() => {
     window.clearTimeout(playbackTimeout.current);
   }, []);
+
+  useEffect(() => {
+    const pause = () => {
+      requested.current = false;
+      clearPlaybackTimeout();
+      player.current?.pauseVideo();
+      setStatus('off');
+      setMessage('');
+    };
+    window.addEventListener(PAUSE_BACKGROUND_MUSIC_EVENT, pause);
+    return () => window.removeEventListener(PAUSE_BACKGROUND_MUSIC_EVENT, pause);
+  }, [clearPlaybackTimeout]);
 
   const play = useCallback(() => {
     clearPlaybackTimeout();

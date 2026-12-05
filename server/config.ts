@@ -18,6 +18,7 @@ export interface Config {
   ipLimit: number;
   tokenLimit: number;
   hostContacts: HostContact[];
+  livestream: { videoId: string; startsAt: string; timeZone: string };
 }
 
 function hostContacts(raw: string | undefined): HostContact[] {
@@ -59,6 +60,8 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env): Config {
   if (env.TRUST_CLOUDFLARE_PROXY !== undefined && !['true', 'false'].includes(env.TRUST_CLOUDFLARE_PROXY)) {
     throw new Error('TRUST_CLOUDFLARE_PROXY must be true or false.');
   }
+  const videoId = env.YOUTUBE_LIVESTREAM_VIDEO_ID ?? 'dCiPqnHOGIs';
+  if (!/^[A-Za-z0-9_-]{11}$/.test(videoId)) throw new Error('YOUTUBE_LIVESTREAM_VIDEO_ID must be an 11-character YouTube video ID.');
   return {
     host: env.HOST ?? '127.0.0.1',
     port: positiveInteger(env.PORT, 3001, 65535),
@@ -69,5 +72,10 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env): Config {
     ipLimit: positiveInteger(env.RATE_LIMIT_PER_IP, 120, 10000),
     tokenLimit: positiveInteger(env.RATE_LIMIT_PER_INVITE, 30, 10000),
     hostContacts: hostContacts(env.HOST_CONTACTS_JSON),
+    livestream: {
+      videoId,
+      startsAt: isoDate(env.LIVESTREAM_STARTS_AT ?? '2027-02-02T15:30:00+11:00'),
+      timeZone: 'Australia/Sydney',
+    },
   };
 }
