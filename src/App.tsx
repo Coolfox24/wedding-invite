@@ -9,17 +9,11 @@ import InvitationGate from './components/InvitationGate';
 import ContactDetails from './components/ContactDetails';
 import Livestream from './components/Livestream';
 import OurStory from './components/OurStory';
+import AttireGuide from './components/AttireGuide';
 import type { InvitationSession } from './lib/invitation-session';
 import type { Invitation } from './lib/rsvp-api';
 
 const weddingDate = new Date('2027-02-02T16:00:00+11:00'); // 4 pm AEDT, regardless of the viewer's timezone.
-const weddingPalette = [
-  { name: 'Ivory', colour: '#f5f1e6' },
-  { name: 'Warm beige', colour: '#d9cdb8' },
-  { name: 'Sage', colour: '#89b27a' },
-  { name: 'Olive green', colour: '#556b2f' },
-  { name: 'Taupe', colour: '#b7a99a' },
-];
 
 function useCountdown() {
   const [now, setNow] = useState(() => Date.now());
@@ -257,28 +251,7 @@ function WeddingInvitation({ invitationSession, invitation }: { invitationSessio
 
             <WeddingTimeline />
 
-            <section className="style-section section-shell" id="dress-code" data-scroll-reveal data-scroll-stagger>
-              <article className="dress-code">
-                <p className="eyebrow">A little guidance</p>
-                <h2>Dress Code</h2>
-                <p className="dress-title">Formal / Elegant Attire</p>
-                <div className="dress-columns">
-                  <div><h3>Ladies</h3><p>Elegant dresses in soft, neutral and earthy tones.</p></div>
-                  <div><h3>Gentlemen</h3><p>Formal suits or smart formal attire.</p></div>
-                </div>
-                <p className="olive-note"><span>✦</span> Please reserve olive green for our bridesmaids.</p>
-              </article>
-              <article className="palette-card">
-                <p className="eyebrow">Inspired by the garden</p>
-                <h2>Our Wedding Palette</h2>
-                <div className="swatches" role="group" aria-label="Our wedding colours">
-                  {weddingPalette.map(({ name, colour }) => <figure className="palette-swatch" key={name}>
-                    <span style={{ backgroundColor: colour }} aria-hidden="true" />
-                    <figcaption>{name}</figcaption>
-                  </figure>)}
-                </div>
-              </article>
-            </section>
+            <AttireGuide />
 
             {invitation.invitedInPerson && <section className="rsvp-section section-shell" id="rsvp" data-scroll-reveal>
               <div className="rsvp-card">
