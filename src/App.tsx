@@ -9,17 +9,13 @@ import InvitationGate from './components/InvitationGate';
 import ContactDetails from './components/ContactDetails';
 import Livestream from './components/Livestream';
 import OurStory from './components/OurStory';
+import AttireGuide from './components/AttireGuide';
+import ReceptionMenu from './components/ReceptionMenu';
+import monogram from './assets/branding/monogram.webp';
 import type { InvitationSession } from './lib/invitation-session';
 import type { Invitation } from './lib/rsvp-api';
 
 const weddingDate = new Date('2027-02-02T16:00:00+11:00'); // 4 pm AEDT, regardless of the viewer's timezone.
-const weddingPalette = [
-  { name: 'Ivory', colour: '#f5f1e6' },
-  { name: 'Warm beige', colour: '#d9cdb8' },
-  { name: 'Sage', colour: '#89b27a' },
-  { name: 'Olive green', colour: '#556b2f' },
-  { name: 'Taupe', colour: '#b7a99a' },
-];
 
 function useCountdown() {
   const [now, setNow] = useState(() => Date.now());
@@ -146,7 +142,9 @@ function WeddingInvitation({ invitationSession, invitation }: { invitationSessio
             transition={{ duration: 1.1 }}
           >
             <header className="site-header">
-              <a className="wordmark" href="#top" aria-label="Matt and Sarah, home">M <span>&amp;</span> S</a>
+              <a className="wordmark" href="#top" aria-label="Matt and Sarah, home">
+                <img src={monogram} width="640" height="707" alt="" />
+              </a>
               <nav aria-label="Main navigation">
                 <a href="#invitation">Invitation</a>
                 <a href="#story">Our Story</a>
@@ -257,28 +255,9 @@ function WeddingInvitation({ invitationSession, invitation }: { invitationSessio
 
             <WeddingTimeline />
 
-            <section className="style-section section-shell" id="dress-code" data-scroll-reveal data-scroll-stagger>
-              <article className="dress-code">
-                <p className="eyebrow">A little guidance</p>
-                <h2>Dress Code</h2>
-                <p className="dress-title">Formal / Elegant Attire</p>
-                <div className="dress-columns">
-                  <div><h3>Ladies</h3><p>Elegant dresses in soft, neutral and earthy tones.</p></div>
-                  <div><h3>Gentlemen</h3><p>Formal suits or smart formal attire.</p></div>
-                </div>
-                <p className="olive-note"><span>✦</span> Please reserve olive green for our bridesmaids.</p>
-              </article>
-              <article className="palette-card">
-                <p className="eyebrow">Inspired by the garden</p>
-                <h2>Our Wedding Palette</h2>
-                <div className="swatches" role="group" aria-label="Our wedding colours">
-                  {weddingPalette.map(({ name, colour }) => <figure className="palette-swatch" key={name}>
-                    <span style={{ backgroundColor: colour }} aria-hidden="true" />
-                    <figcaption>{name}</figcaption>
-                  </figure>)}
-                </div>
-              </article>
-            </section>
+            <AttireGuide />
+
+            <ReceptionMenu />
 
             {invitation.invitedInPerson && <section className="rsvp-section section-shell" id="rsvp" data-scroll-reveal>
               <div className="rsvp-card">
@@ -287,7 +266,7 @@ function WeddingInvitation({ invitationSession, invitation }: { invitationSessio
                 <h2>Will You Join Us?</h2>
                 <p>We would be honoured to celebrate this special day with you.</p>
                 <RsvpForm session={invitationSession} initialInvitation={invitation} />
-                <p className="rsvp-deadline">Kindly reply by <strong>Friday, 11 December 2026</strong></p>
+                <p className="rsvp-deadline">Kindly reply by <strong>Wednesday, 30th December 2026</strong></p>
               </div>
               <div className="plus-one-note"><span>With love,</span><p>Kindly note that invitations are intended for the guests named on the invitation. Please refer to the name(s) listed above for your invitation details.</p></div>
             </section>}
@@ -335,9 +314,12 @@ function WeddingInvitation({ invitationSession, invitation }: { invitationSessio
                   <p>QR codes may also be available on the tables for easy uploads from your phone.</p>
                 </div>
                 <div className="social-sharing-note">
-                  <h3>A little favour</h3>
-                  <p>Please wait until Sarah and Matt have shared their official wedding photos before posting any photos from the day on social media.</p>
-                  <p>We’d love to share those first moments with everyone ourselves. Thank you for helping us make that possible.</p>
+                    <h3>A LITTLE REQUEST FROM US ♡ </h3>
+                    <p>Having you celebrate this special day with us means so much. As we’re keeping our wedding intimate and personal, we’d love to ask for one little favour: please keep our special moments off social media until we’ve had the chance to share our first photo as Mr & Mrs.</p>
+                    <p>We’d absolutely love to see the memories you’ve captured, so please feel free to upload your photos and videos through the QR code we’ll provide on the day.</p>
+                    <p>Thank you for respecting this little wish of ours. We can’t wait to celebrate with you!</p>
+                    <p>With love,</p>
+                    <p>The Bride & Groom ♡</p>
                 </div>
               </div>
             </section>
@@ -364,7 +346,7 @@ function WeddingInvitation({ invitationSession, invitation }: { invitationSessio
                     />
                   </div>
                 </details>
-                {invitation.invitedInPerson && <details><summary>When should I RSVP?</summary><p>Please RSVP by Friday, 11 December 2026.</p></details>}
+                {invitation.invitedInPerson && <details><summary>When should I RSVP?</summary><p>Please RSVP by Wednesday, 30th December 2026.</p></details>}
                 <details>
                   <summary id="faq-contact">Who can I contact with questions?</summary>
                   {invitation.contacts.length > 0 ? <ContactDetails contacts={invitation.contacts} /> : <p>Please contact Matt or Sarah using the details you already have.</p>}

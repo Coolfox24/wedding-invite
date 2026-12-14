@@ -1,4 +1,5 @@
 import { motion, useAnimation } from "framer-motion";
+import monogram from '../assets/branding/monogram.webp';
 
 type AnimationControls = ReturnType<typeof useAnimation>;
 
@@ -20,7 +21,9 @@ export default function InvitationLetter({ controls, pulled, cleared, raised }: 
         <div className="card-content">
           <div className="card-symbol">✦</div>
           <p className="card-kicker">A WEDDING INVITATION</p>
-          <h2 className="card-names">M <span>&amp;</span> S</h2>
+          <h2 className="card-names">
+            <img src={monogram} width="640" height="707" alt="Matt and Sarah" draggable="false" />
+          </h2>
           {/* <div className="card-divider"><span>✧</span></div>
           <p className="card-message">A new chapter<br />begins</p> */}
           <motion.p

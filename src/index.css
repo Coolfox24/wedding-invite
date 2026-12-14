@@ -462,13 +462,7 @@ button { font: inherit; }
   overflow: visible;
 }
 
-.seal-initials {
-  color: #e6c99d;
-  font-family: "Cinzel", serif;
-  font-size: .92rem;
-  letter-spacing: .05em;
-}
-.seal-initials i { color: #d7b67f; font-family: "IM Fell English", serif; font-size: .82em; }
+.seal-monogram { display: block; width: 84%; height: 70%; object-fit: contain; filter: drop-shadow(0 0 .65px rgba(250, 232, 181, .95)); pointer-events: none; }
 
 .seal-frag {
   position: absolute;
@@ -557,6 +551,9 @@ button { font: inherit; }
 
 .card-names {
   margin: 1rem 0 0;
+  width: min(210px, 100%);
+  height: 1.2em;
+  flex-shrink: 0;
   color: #2b3025;
   font-family: "Cinzel", serif;
   font-size: clamp(2.5rem,9vw,4rem);
@@ -564,13 +561,7 @@ button { font: inherit; }
   letter-spacing: .08em;
 }
 
-.card-names span {
-  margin: 0 .15em;
-  color: #9b7c3e;
-  font-family: "IM Fell English", serif;
-  font-style: italic;
-  font-size: .7em;
-}
+.card-names img { display: block; width: 100%; height: 100%; object-fit: contain; }
 
 .card-divider {
   width: 45%;
@@ -879,14 +870,13 @@ button { font: inherit; }
 }
 
 .wordmark {
-  width: max-content;
-  color: var(--olive);
-  font-family: "Cinzel", serif;
-  font-size: 1.25rem;
-  letter-spacing: .12em;
+  display: flex;
+  align-items: center;
+  width: 74px;
+  height: 42px;
   text-decoration: none;
 }
-.wordmark span { color: var(--gold); font-family: "IM Fell English", serif; font-style: italic; }
+.wordmark img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .site-header nav { display: flex; align-items: center; gap: clamp(1rem, 3vw, 2.5rem); }
 .site-header nav a,
 .header-date {
@@ -950,8 +940,7 @@ button { font: inherit; }
 .section-heading h2,
 .faith-section h2,
 .story-copy h2,
-.dress-code h2,
-.palette-card h2,
+.attire-guide h2,
 .rsvp-card h2,
 .extra-card h2 {
   margin: 0;
@@ -1056,22 +1045,33 @@ button { font: inherit; }
 .text-link span { padding-left: .45rem; color: var(--gold, #a78a59); }
 .text-link:disabled { opacity: .65; cursor: default; }
 
-.style-section { display: grid; grid-template-columns: 1.2fr .8fr; gap: 1.3rem; padding-top: 3rem; }
-.dress-code,
-.palette-card { padding: clamp(2rem, 4vw, 3.5rem); border: 1px solid rgba(167, 138, 89, .38); background: #fbf9f1; }
-.dress-code h2,
-.palette-card h2 { font-size: clamp(1.8rem, 3vw, 2.5rem); }
-.dress-title { margin: 1.3rem 0 2rem; color: var(--gold, #a78a59); font-family: "Cinzel", serif; font-size: .82rem; letter-spacing: .1em; text-transform: uppercase; }
-.dress-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
-.dress-columns h3 { margin: 0 0 .45rem; color: var(--olive, #344538); font-family: "Cinzel", serif; font-size: .9rem; font-weight: 500; }
-.dress-columns p { margin: 0; color: #646659; line-height: 1.7; }
-.olive-note { margin: 1.8rem 0 0; padding-top: 1.2rem; border-top: 1px solid rgba(167, 138, 89, .25); color: var(--olive, #344538); font-style: italic; }
+.style-section { padding-top: 3rem; }
+.attire-guide { overflow: hidden; padding: clamp(2rem, 4vw, 3.5rem) 0 0; border: 1px solid rgba(167, 138, 89, .38); background: #fbf9f1; text-align: center; }
+.attire-heading { padding: 0 1.5rem; }
+.attire-guide h2 { font-family: "IM Fell English", Georgia, serif; font-size: clamp(2.8rem, 6vw, 4.4rem); font-style: italic; }
+.attire-welcome { margin: 1rem 0 .4rem; color: #646659; font-size: 1.1rem; font-style: italic; }
+.dress-title { margin: 0; color: var(--olive, #344538); font-family: "Cinzel", serif; font-size: .88rem; letter-spacing: .13em; text-transform: uppercase; }
+.attire-party { margin-top: 2.5rem; }
+.attire-group-title { margin: 0; color: var(--olive, #344538); font-family: "Cinzel", serif; font-size: 1.15rem; font-weight: 500; letter-spacing: .12em; }
+.attire-guests-title { max-width: 850px; margin: 2rem auto 0; padding: 2rem 1rem 0; border-top: 1px solid rgba(167, 138, 89, .25); }
+.attire-recommendations { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; max-width: 850px; margin: 1.5rem auto 0; padding: 0 2rem; }
+.attire-recommendations h4, .palette-card h3 { margin: 0 0 .75rem; color: var(--olive, #344538); font-family: "Cinzel", serif; font-size: 1rem; font-weight: 500; letter-spacing: .08em; }
+.attire-recommendations p { margin: 0; color: #646659; font-size: 1.05rem; line-height: 1.7; }
+.attire-artwork { max-width: 820px; margin: 1.5rem auto 0; padding: 0 1rem; }
+.attire-artwork a { display: block; border-radius: 3px; }
+.attire-artwork a:focus-visible { outline: 2px solid var(--olive, #344538); outline-offset: 4px; }
+.attire-artwork img { display: block; width: 100%; height: auto; }
+.attire-party-artwork { max-width: 390px; }
+.attire-artwork figcaption { margin-top: .6rem; color: #646659; font-size: .95rem; font-style: italic; }
+.olive-note { margin: 1.5rem 1.5rem 2rem; color: var(--olive, #344538); font-style: italic; line-height: 1.7; }
 .olive-note span { padding-right: .5rem; color: var(--gold, #a78a59); font-style: normal; }
-.palette-card { display: flex; flex-direction: column; justify-content: center; background: #e7ebe2; }
-.swatches { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .65rem; margin: 2rem 0 1rem; }
+.palette-card { padding: 2rem clamp(1.5rem, 4vw, 3rem); border-top: 1px solid rgba(167, 138, 89, .25); background: #e7ebe2; }
+.palette-card > p { margin: 0; color: #646659; font-size: 1.05rem; line-height: 1.7; font-style: italic; }
+.swatches { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1.25rem .65rem; max-width: 700px; margin: 1.8rem auto 0; }
 .palette-swatch { min-width: 0; margin: 0; display: flex; flex-direction: column; align-items: center; gap: .65rem; text-align: center; }
 .palette-swatch span { display: block; width: min(42px, 100%); aspect-ratio: 1; border: 3px solid #e7ebe2; border-radius: 50%; box-shadow: 0 2px 8px rgba(32, 45, 31, .12); }
 .palette-swatch figcaption { color: #4f574d; font-size: .9rem; line-height: 1.5; }
+.palette-swatch small { display: block; font-size: .8rem; font-style: italic; }
 
 .rsvp-section { padding-top: 4rem; }
 .rsvp-card { position: relative; overflow: hidden; padding: clamp(2.5rem, 6vw, 5rem); border: 1px solid rgba(167, 138, 89, .55); outline: 1px solid rgba(167, 138, 89, .25); outline-offset: 9px; background: #eef0e8; text-align: center; }
@@ -1153,7 +1153,10 @@ button { font: inherit; }
   .story-copy > p:not(.eyebrow) { margin-left: auto; margin-right: auto; }
   .love-story-chapter { grid-template-columns: 1fr; gap: .75rem; }
   .love-story-copy { padding-left: 1.25rem; }
-  .event-cards, .style-section, .extras-section, .photo-sharing-card { grid-template-columns: 1fr; }
+  .event-cards, .extras-section, .photo-sharing-card { grid-template-columns: 1fr; }
+  .attire-recommendations { grid-template-columns: 1fr; gap: 1.5rem; margin-top: 2rem; padding: 0 1.5rem; }
+  .swatches { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .palette-swatch:last-child { grid-column: 2; }
   .social-sharing-note { border-left: 0; padding-left: 0; border-top: 1px solid rgba(167, 138, 89, .3); padding-top: 2rem; }
   .event-card { min-height: auto; padding: 2rem; }
 }
@@ -1167,7 +1170,6 @@ button { font: inherit; }
   .countdown-unit:nth-child(3)::before { display: none; }
   .faith-lines { flex-direction: column; }
   .faith-lines span + span::before { padding-right: .6rem; }
-  .dress-columns { grid-template-columns: 1fr; gap: 1rem; }
   .rsvp-questions > div { padding-left: 2.3rem; }
 }
 

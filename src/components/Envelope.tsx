@@ -1,4 +1,5 @@
 import { motion, useAnimation } from "framer-motion";
+import monogram from '../assets/branding/monogram.webp';
 
 type AnimationControls = ReturnType<typeof useAnimation>;
 
@@ -72,7 +73,7 @@ export default function Envelope({
         <div className="flap-surface flap-inner" aria-hidden="true" />
         <div className="seal-marker">
           <div className="seal" role="img" aria-label="wax seal monogram M and S">
-            <span className="seal-initials">M <i>&amp;</i> S</span>
+            <img className="seal-monogram" src={monogram} width="640" height="707" alt="" draggable="false" />
           </div>
         </div>
       </motion.div>
