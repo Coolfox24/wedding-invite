@@ -5,7 +5,7 @@ const moments = [
   { time: "4:00 pm", label: "Ceremony", icon: "rings" },
   { time: "4:45 pm", label: "Drinks & canapés", icon: "glasses" },
   { time: "6:00 pm", label: "Dinner", icon: "dinner" },
-  { time: "7:30 pm", label: "Dancing", icon: "dancing" },
+  { time: "8:00 pm", label: "Dancing", icon: "dancing" },
   { time: "9:30 pm", label: "Farewell", icon: "farewell" },
 ] as const;
 
